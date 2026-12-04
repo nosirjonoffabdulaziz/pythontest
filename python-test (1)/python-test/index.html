@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python test</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #fff; --ink: #1c2333; --muted: #6b7489; --line: #e3e7ef;
+    --blue: #3572a5; --blue-d: #285a85; --yellow: #ffd43b; --ok: #1f9d55; --bad: #d64545;
+    --code: #1e2433;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--ink); min-height: 100vh;
+  }
+  header {
+    background: var(--blue); color: #fff; padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  header .logo { font-weight: 700; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+  header .logo span.dot { width: 26px; height: 26px; border-radius: 7px; background: var(--yellow);
+    display: grid; place-items: center; color: var(--blue); font-weight: 800; font-size: 15px; }
+  header .who { font-size: 14px; opacity: .9; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
+  .card { background: var(--card); border-radius: 16px; padding: 28px; box-shadow: 0 2px 12px rgba(20,30,60,.06); }
+  h1 { margin: 0 0 6px; font-size: 26px; }
+  p.sub { margin: 0 0 22px; color: var(--muted); line-height: 1.5; }
+  label { display: block; font-weight: 600; font-size: 14px; margin: 14px 0 6px; }
+  input[type=text] {
+    width: 100%; padding: 12px 14px; font-size: 16px; border: 1.5px solid var(--line);
+    border-radius: 10px; outline: none; transition: border .15s;
+  }
+  input[type=text]:focus { border-color: var(--blue); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 22px; font-size: 16px; font-weight: 600; border-radius: 10px; border: none;
+    background: var(--blue); color: #fff; cursor: pointer; transition: background .15s, opacity .15s;
+  }
+  .btn:hover { background: var(--blue-d); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: var(--blue); border: 1.5px solid var(--line); }
+  .btn.ghost:hover { background: #eef3f9; }
+  .btn.finish { background: var(--ok); }
+  .btn.finish:hover { background: #17834a; }
+  .err { color: var(--bad); font-size: 14px; margin-top: 10px; min-height: 18px; }
+  .topics { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; }
+  .chip { font-size: 12px; background: #eef3f9; color: var(--blue); padding: 4px 10px; border-radius: 99px; font-weight: 600; }
+
+  .progress { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
+  .progress > div { height: 100%; background: var(--yellow); width: 0; transition: width .25s; }
+  .qhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 14px; color: var(--muted); }
+  .qtext { font-size: 19px; font-weight: 600; margin: 4px 0 14px; line-height: 1.4; }
+  pre.code {
+    background: var(--code); color: #e6e9f0; padding: 16px 18px; border-radius: 12px; margin: 0 0 18px;
+    font: 15px/1.55 ui-monospace, "Cascadia Code", Consolas, monospace; overflow-x: auto;
+  }
+  .kw { color: #c792ea; } .fn { color: #82aaff; } .st { color: #c3e88d; } .nu { color: #f78c6c; }
+  .opts { display: grid; gap: 10px; }
+  .opt {
+    display: flex; align-items: center; gap: 12px; padding: 13px 16px; border: 1.5px solid var(--line);
+    border-radius: 12px; cursor: pointer; background: #fff; text-align: left; font-size: 16px;
+    font-family: ui-monospace, Consolas, monospace; color: var(--ink); transition: border .12s, background .12s;
+  }
+  .opt:hover { border-color: #b9c6da; }
+  .opt .letter { width: 28px; height: 28px; border-radius: 8px; background: #eef1f6; display: grid; place-items: center;
+    font: 600 14px system-ui, sans-serif; color: var(--muted); flex-shrink: 0; }
+  .opt.sel { border-color: var(--blue); background: #eef4fb; }
+  .opt.sel .letter { background: var(--blue); color: #fff; }
+  .nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+  .grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .grid button { width: 36px; height: 36px; border-radius: 8px; border: 1.5px solid var(--line); background: #fff;
+    font-weight: 600; cursor: pointer; color: var(--muted); }
+  .grid button.done { background: #e7f0fa; border-color: #c6d8ee; color: var(--blue); }
+  .grid button.cur { border-color: var(--blue); color: var(--ink); box-shadow: 0 0 0 2px #cfe0f3; }
+
+  .result { text-align: center; }
+  .ring { width: 160px; height: 160px; margin: 8px auto 16px; border-radius: 50%; display: grid; place-items: center; }
+  .ring > div { width: 128px; height: 128px; border-radius: 50%; background: #fff; display: grid; place-items: center; }
+  .big { font-size: 38px; font-weight: 800; }
+  .grade { display: inline-block; margin: 6px 0 18px; padding: 6px 16px; border-radius: 99px; font-weight: 700; }
+  .tlist { text-align: left; max-width: 420px; margin: 0 auto 22px; }
+  .trow { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .hidden { display: none !important; }
+  .loader { text-align: center; color: var(--muted); padding: 40px 0; }
+  @media (max-width: 520px) { .card { padding: 20px; } .qtext { font-size: 17px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><span class="dot">Py</span> Python test</div>
+  <div class="who" id="who"></div>
+</header>
+
+<main>
+  <!-- 1. Ism-familiya -->
+  <section class="card" id="startView">
+    <h1>Python bo'yicha test</h1>
+    <p class="sub">Ism va familiyangizni kiriting, so'ng testni boshlang. Har bir savolda bitta to'g'ri javob bor.</p>
+    <div class="topics">
+      <span class="chip">input</span><span class="chip">int · str · float</span>
+      <span class="chip">+ - * / // % **</span><span class="chip">if · elif · else</span>
+      <span class="chip">index</span><span class="chip">list</span>
+      <span class="chip">append · insert · sort</span>
+    </div>
+    <form id="startForm" autocomplete="off">
+      <label for="fn">Ism</label>
+      <input type="text" id="fn" maxlength="40" placeholder="Masalan: Aziz">
+      <label for="ln">Familiya</label>
+      <input type="text" id="ln" maxlength="40" placeholder="Masalan: Karimov">
+      <div class="err" id="startErr"></div>
+      <button class="btn" type="submit" id="startBtn" style="margin-top:6px">Testni boshlash →</button>
+    </form>
+  </section>
+
+  <!-- 2. Test -->
+  <section class="card hidden" id="quizView">
+    <div class="progress"><div id="bar"></div></div>
+    <div class="qhead"><span id="qnum"></span><span class="chip" id="qtopic"></span></div>
+    <div class="qtext" id="qtext"></div>
+    <pre class="code" id="qcode"></pre>
+    <div class="opts" id="opts"></div>
+    <div class="nav">
+      <button class="btn ghost" id="prevBtn">← Oldingi</button>
+      <button class="btn" id="nextBtn">Keyingi →</button>
+      <button class="btn finish hidden" id="finishBtn">Testni yakunlash ✓</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="err" id="quizErr"></div>
+  </section>
+
+  <!-- 3. Natija -->
+  <section class="card result hidden" id="resultView">
+    <h1 id="resName"></h1>
+    <p class="sub">Natijangiz o'qituvchiga yuborildi ✅</p>
+    <div class="ring" id="ring"><div><div class="big" id="resScore"></div></div></div>
+    <div class="grade" id="resGrade"></div>
+    <div class="tlist" id="resTopics"></div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const LETTERS = ["A", "B", "C", "D", "E"];
+let questions = [], answers = {}, cur = 0, student = null, startedAt = 0, sending = false;
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+// Oddiy Python rang berish
+function highlight(code) {
+  const re = /("[^"\n]*"|'[^'\n]*')|\b(if|elif|else|and|or|not|in|for|while|True|False|None)\b|\b(print|input|int|str|float|len|type)\b(?=\()|\b(\d+(?:\.\d+)?)\b/g;
+  let out = "", last = 0, m;
+  while ((m = re.exec(code))) {
+    out += esc(code.slice(last, m.index));
+    const cls = m[1] ? "st" : m[2] ? "kw" : m[3] ? "fn" : "nu";
+    out += `<span class="${cls}">${esc(m[0])}</span>`;
+    last = re.lastIndex;
+  }
+  return out + esc(code.slice(last));
+}
+
+$("startForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const fn = $("fn").value.trim(), ln = $("ln").value.trim();
+  if (fn.length < 2 || ln.length < 2) { $("startErr").textContent = "Ism va familiyani to'liq kiriting."; return; }
+  $("startErr").textContent = "";
+  $("startBtn").disabled = true; $("startBtn").textContent = "Yuklanmoqda...";
+  try {
+    const r = await fetch("/api/questions");
+    if (r.status === 404) throw new Error("Server topilmadi (404): saytda api papkasi yo'q");
+    if (!r.ok) throw new Error("Server xatosi (" + r.status + ")");
+    const data = await r.json();
+    questions = data.questions;
+  } catch (err) {
+    $("startErr").textContent = "Savollarni yuklab bo'lmadi. " + (err.message || "Internetni tekshiring.");
+    $("startBtn").disabled = false; $("startBtn").textContent = "Testni boshlash →";
+    return;
+  }
+  student = { firstName: fn, lastName: ln };
+  startedAt = Date.now();
+  $("who").textContent = fn + " " + ln;
+  $("startView").classList.add("hidden");
+  $("quizView").classList.remove("hidden");
+  buildGrid(); show(0);
+});
+
+function buildGrid() {
+  $("grid").innerHTML = questions.map((_, i) => `<button data-i="${i}">${i + 1}</button>`).join("");
+  $("grid").onclick = (e) => { const i = e.target.dataset.i; if (i !== undefined) show(+i); };
+}
+
+function show(i) {
+  cur = i;
+  const q = questions[i];
+  $("qnum").textContent = `Savol ${i + 1} / ${questions.length}`;
+  $("qtopic").textContent = q.topic;
+  $("qtext").textContent = q.q;
+  $("qcode").classList.toggle("hidden", !q.code);
+  $("qcode").innerHTML = q.code ? highlight(q.code) : "";
+  $("opts").innerHTML = q.options.map((o, k) =>
+    `<button class="opt${answers[q.id] === o ? " sel" : ""}" data-k="${k}"><span class="letter">${LETTERS[k]}</span><span>${esc(o)}</span></button>`
+  ).join("");
+  $("opts").onclick = (e) => {
+    const b = e.target.closest(".opt"); if (!b) return;
+    answers[q.id] = q.options[+b.dataset.k];
+    show(cur);
+    if (cur < questions.length - 1) setTimeout(() => { if (cur === i) show(cur + 1); }, 250);
+  };
+  $("prevBtn").disabled = i === 0;
+  const last = i === questions.length - 1;
+  $("nextBtn").classList.toggle("hidden", last);
+  $("finishBtn").classList.toggle("hidden", !last && Object.keys(answers).length < questions.length);
+  const done = Object.keys(answers).length;
+  $("bar").style.width = (done / questions.length * 100) + "%";
+  [...$("grid").children].forEach((b, k) => {
+    b.classList.toggle("done", answers[questions[k].id] !== undefined);
+    b.classList.toggle("cur", k === i);
+  });
+}
+
+$("prevBtn").onclick = () => cur > 0 && show(cur - 1);
+$("nextBtn").onclick = () => cur < questions.length - 1 && show(cur + 1);
+
+$("finishBtn").onclick = async () => {
+  if (sending) return;
+  const left = questions.length - Object.keys(answers).length;
+  if (left > 0 && !confirm(`${left} ta savolga javob bermadingiz. Baribir yakunlaysizmi?`)) return;
+  if (left === 0 && !confirm("Testni yakunlaysizmi? Keyin javoblarni o'zgartirib bo'lmaydi.")) return;
+  sending = true;
+  $("finishBtn").disabled = true; $("finishBtn").textContent = "Yuborilmoqda...";
+  $("quizErr").textContent = "";
+  try {
+    const r = await fetch("/api/submit", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...student, answers, durationSec: Math.round((Date.now() - startedAt) / 1000) }),
+    });
+    const res = await r.json();
+    if (!r.ok) throw new Error(res.error || "Xato");
+    showResult(res);
+  } catch (err) {
+    $("quizErr").textContent = "Natijani yuborib bo'lmadi: " + err.message + ". Qayta bosing.";
+    $("finishBtn").disabled = false; $("finishBtn").textContent = "Testni yakunlash ✓";
+    sending = false;
+  }
+};
+
+function showResult(r) {
+  window.onbeforeunload = null;
+  $("quizView").classList.add("hidden");
+  $("resultView").classList.remove("hidden");
+  $("resName").textContent = student.firstName + " " + student.lastName;
+  $("resScore").textContent = `${r.score}/${r.total}`;
+  const color = r.grade >= 5 ? "#1f9d55" : r.grade === 4 ? "#3572a5" : r.grade === 3 ? "#d99a00" : "#d64545";
+  $("ring").style.background = `conic-gradient(${color} ${r.percent * 3.6}deg, #e3e7ef 0)`;
+  $("resGrade").textContent = `${r.percent}% · Baho: ${r.grade}`;
+  $("resGrade").style.background = color + "1f"; $("resGrade").style.color = color;
+  $("resTopics").innerHTML = Object.entries(r.byTopic).map(([t, v]) =>
+    `<div class="trow"><span>${esc(t)}</span><b>${v.correct} / ${v.total}</b></div>`).join("");
+}
+
+window.onbeforeunload = () => (questions.length && Object.keys(answers).length ? true : undefined);
+</script>
+</body>
+</html>
