@@ -1,0 +1,12 @@
+{
+  "name": "python-test",
+  "version": "1.0.0",
+  "private": true,
+  "description": "O'quvchilar uchun Python test sayti (Vercel)",
+  "scripts": {
+    "dev": "node dev-server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

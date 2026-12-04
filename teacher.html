@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>O'qituvchi paneli — Python test</title>
+<style>
+  :root { --bg: #f4f6fb; --card: #fff; --ink: #1c2333; --muted: #6b7489; --line: #e3e7ef;
+    --blue: #3572a5; --blue-d: #285a85; --yellow: #ffd43b; --ok: #1f9d55; --bad: #d64545; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { background: var(--blue); color: #fff; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; }
+  header b { font-size: 18px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 60px; }
+  .card { background: var(--card); border-radius: 16px; padding: 24px; box-shadow: 0 2px 12px rgba(20,30,60,.06); }
+  .login { max-width: 380px; margin: 40px auto; }
+  input { width: 100%; padding: 12px 14px; font-size: 16px; border: 1.5px solid var(--line); border-radius: 10px; outline: none; }
+  input:focus { border-color: var(--blue); }
+  .btn { padding: 10px 18px; font-size: 15px; font-weight: 600; border-radius: 10px; border: none; background: var(--blue); color: #fff; cursor: pointer; }
+  .btn:hover { background: var(--blue-d); }
+  .btn.ghost { background: #fff; color: var(--blue); border: 1.5px solid var(--line); }
+  .btn.danger { background: #fff; color: var(--bad); border: 1.5px solid #f1c9c9; }
+  .err { color: var(--bad); font-size: 14px; margin-top: 10px; min-height: 18px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .stat { background: #fff; border-radius: 14px; padding: 16px 18px; box-shadow: 0 2px 12px rgba(20,30,60,.05); }
+  .stat .v { font-size: 28px; font-weight: 800; }
+  .stat .l { font-size: 13px; color: var(--muted); }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .toolbar input { max-width: 260px; padding: 9px 12px; font-size: 15px; }
+  .toolbar .sp { flex: 1; }
+  .warn { background: #fff7e0; border: 1px solid #f3dc94; color: #7a5b00; padding: 10px 14px; border-radius: 10px; font-size: 14px; margin-bottom: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding: 10px; border-bottom: 2px solid var(--line); cursor: pointer; user-select: none; white-space: nowrap; }
+  td { padding: 11px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr.row { cursor: pointer; } tr.row:hover td { background: #f7f9fc; }
+  .g { display: inline-block; min-width: 30px; text-align: center; padding: 3px 8px; border-radius: 8px; font-weight: 700; }
+  .g5 { background: #e3f5eb; color: var(--ok); } .g4 { background: #e5eef8; color: var(--blue); }
+  .g3 { background: #fff3d6; color: #a27200; } .g2 { background: #fbe5e5; color: var(--bad); }
+  .bar { height: 6px; background: var(--line); border-radius: 99px; width: 90px; margin-top: 5px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--blue); }
+  .detail td { background: #fafbfd; font-size: 14px; }
+  .detail .wrap { display: grid; grid-template-columns: 1fr 1.6fr; gap: 20px; }
+  .detail h4 { margin: 0 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; }
+  .detail .w { padding: 6px 0; border-bottom: 1px dashed var(--line); font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  .detail .w .x { color: var(--bad); } .detail .w .c { color: var(--ok); }
+  .empty { text-align: center; color: var(--muted); padding: 40px 0; }
+  .hidden { display: none !important; }
+  .tablewrap { overflow-x: auto; }
+  @media (max-width: 700px) { .detail .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header><b>🐍 O'qituvchi paneli</b><span id="hinfo"></span></header>
+<main>
+  <section class="card login" id="loginView">
+    <h2 style="margin-top:0">Kirish</h2>
+    <p style="color:var(--muted);margin-top:0">O'qituvchi parolini kiriting.</p>
+    <form id="loginForm">
+      <input type="password" id="pw" placeholder="Parol" autocomplete="current-password">
+      <div class="err" id="loginErr"></div>
+      <button class="btn" type="submit">Kirish</button>
+    </form>
+  </section>
+
+  <section class="hidden" id="dashView">
+    <div class="stats">
+      <div class="stat"><div class="v" id="sCount">0</div><div class="l">O'quvchilar soni</div></div>
+      <div class="stat"><div class="v" id="sAvg">—</div><div class="l">O'rtacha natija</div></div>
+      <div class="stat"><div class="v" id="sBest">—</div><div class="l">Eng yaxshi natija</div></div>
+      <div class="stat"><div class="v" id="sGrades">—</div><div class="l">Baholar: 5 / 4 / 3 / 2</div></div>
+    </div>
+    <div class="card">
+      <div class="warn hidden" id="memWarn">⚠️ Baza (Upstash Redis) ulanmagan — natijalar vaqtincha saqlanmoqda va yo'qolishi mumkin. README'dagi 3-qadamni bajaring.</div>
+      <div class="toolbar">
+        <input type="text" id="search" placeholder="Ism yoki familiya bo'yicha qidirish">
+        <span class="sp"></span>
+        <button class="btn ghost" id="refreshBtn">↻ Yangilash</button>
+        <button class="btn ghost" id="csvBtn">⬇ Excel (CSV)</button>
+        <button class="btn danger" id="clearBtn">Hammasini o'chirish</button>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr>
+            <th>#</th>
+            <th data-sort="name">O'quvchi</th>
+            <th data-sort="score">Natija</th>
+            <th data-sort="grade">Baho</th>
+            <th data-sort="durationSec">Vaqt</th>
+            <th data-sort="date">Sana ▼</th>
+          </tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="empty hidden" id="empty">Hozircha natijalar yo'q.</div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let pw = sessionStorage.getItem("tpw") || "";
+let all = [], sortKey = "date", sortDir = -1, openId = null;
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+const fmtDate = (iso) => new Date(iso).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+const fmtDur = (s) => s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : "—";
+
+async function load() {
+  const r = await fetch("/api/results", { headers: { "x-admin-password": pw } });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || "Xato");
+  all = data.results || [];
+  $("memWarn").classList.toggle("hidden", data.storage !== "memory");
+  render();
+}
+
+$("loginForm").onsubmit = async (e) => {
+  e.preventDefault();
+  pw = $("pw").value;
+  try { await load(); sessionStorage.setItem("tpw", pw); enter(); }
+  catch (err) { $("loginErr").textContent = err.message; }
+};
+
+function enter() {
+  $("loginView").classList.add("hidden");
+  $("dashView").classList.remove("hidden");
+  $("hinfo").innerHTML = '<a href="#" id="logout" style="color:#fff">Chiqish</a>';
+  $("logout").onclick = (e) => { e.preventDefault(); sessionStorage.removeItem("tpw"); location.reload(); };
+}
+
+function render() {
+  const q = $("search").value.trim().toLowerCase();
+  let rows = all.filter((r) => (r.firstName + " " + r.lastName).toLowerCase().includes(q));
+  rows.sort((a, b) => {
+    const va = sortKey === "name" ? (a.lastName + a.firstName).toLowerCase() : sortKey === "score" ? a.percent : a[sortKey];
+    const vb = sortKey === "name" ? (b.lastName + b.firstName).toLowerCase() : sortKey === "score" ? b.percent : b[sortKey];
+    return (va > vb ? 1 : va < vb ? -1 : 0) * sortDir;
+  });
+
+  // Statistika (filtrlangan ro'yxat bo'yicha)
+  $("sCount").textContent = rows.length;
+  if (rows.length) {
+    const avg = Math.round(rows.reduce((s, r) => s + r.percent, 0) / rows.length);
+    $("sAvg").textContent = avg + "%";
+    const best = rows.reduce((m, r) => (r.percent > m.percent ? r : m), rows[0]);
+    $("sBest").textContent = best.score + "/" + best.total;
+    const g = [5, 4, 3, 2].map((n) => rows.filter((r) => r.grade === n).length);
+    $("sGrades").textContent = g.join(" / ");
+  } else { $("sAvg").textContent = $("sBest").textContent = $("sGrades").textContent = "—"; }
+
+  $("empty").classList.toggle("hidden", rows.length > 0);
+  $("tbody").innerHTML = rows.map((r, i) => {
+    let html = `<tr class="row" data-id="${esc(r.id)}">
+      <td>${i + 1}</td>
+      <td><b>${esc(r.lastName)}</b> ${esc(r.firstName)}</td>
+      <td>${r.score}/${r.total} <span style="color:var(--muted)">(${r.percent}%)</span><div class="bar"><div style="width:${r.percent}%"></div></div></td>
+      <td><span class="g g${r.grade}">${r.grade}</span></td>
+      <td>${fmtDur(r.durationSec)}</td>
+      <td>${fmtDate(r.date)}</td></tr>`;
+    if (openId === r.id) {
+      const topics = Object.entries(r.byTopic || {}).map(([t, v]) =>
+        `<div class="w" style="font-family:inherit">${esc(t)}: <b>${v.correct}/${v.total}</b></div>`).join("");
+      const wrong = (r.wrong || []).length
+        ? r.wrong.map((w) => `<div class="w">#${w.id} [${esc(w.topic)}] — tanladi: <span class="x">${w.chosen === null ? "javob yo'q" : esc(w.chosen)}</span>, to'g'ri: <span class="c">${esc(w.correct)}</span></div>`).join("")
+        : '<div class="w" style="font-family:inherit">Hammasi to\'g\'ri 🎉</div>';
+      html += `<tr class="detail"><td colspan="6"><div class="wrap">
+        <div><h4>Mavzular bo'yicha</h4>${topics}</div>
+        <div><h4>Xato javoblar (${(r.wrong || []).length})</h4>${wrong}</div></div></td></tr>`;
+    }
+    return html;
+  }).join("");
+}
+
+$("tbody").onclick = (e) => {
+  const tr = e.target.closest("tr.row"); if (!tr) return;
+  openId = openId === tr.dataset.id ? null : tr.dataset.id;
+  render();
+};
+$("search").oninput = render;
+document.querySelectorAll("th[data-sort]").forEach((th) => th.onclick = () => {
+  const k = th.dataset.sort;
+  sortDir = sortKey === k ? -sortDir : (k === "name" ? 1 : -1);
+  sortKey = k;
+  document.querySelectorAll("th[data-sort]").forEach((h) => h.textContent = h.textContent.replace(/ [▲▼]$/, ""));
+  th.textContent += sortDir === 1 ? " ▲" : " ▼";
+  render();
+});
+$("refreshBtn").onclick = () => load().catch((err) => alert(err.message));
+
+$("csvBtn").onclick = () => {
+  const head = ["Familiya", "Ism", "To'g'ri", "Jami", "Foiz", "Baho", "Vaqt (daq:s)", "Sana"];
+  const lines = [head, ...all.map((r) => [r.lastName, r.firstName, r.score, r.total, r.percent, r.grade, fmtDur(r.durationSec), fmtDate(r.date)])]
+    .map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(";"));
+  const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "python-test-natijalar.csv";
+  a.click();
+};
+
+$("clearBtn").onclick = async () => {
+  if (!confirm("Barcha natijalar butunlay o'chiriladi. Ishonchingiz komilmi?")) return;
+  const r = await fetch("/api/results", { method: "DELETE", headers: { "x-admin-password": pw } });
+  if (r.ok) { all = []; render(); } else alert("O'chirib bo'lmadi");
+};
+
+// Har 20 soniyada avtomatik yangilanadi
+setInterval(() => { if (!$("dashView").classList.contains("hidden")) load().catch(() => {}); }, 20000);
+
+if (pw) load().then(enter).catch(() => { sessionStorage.removeItem("tpw"); pw = ""; });
+</script>
+</body>
+</html>
